@@ -1,0 +1,107 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  passwordHash String
+  role         String   @default("SinhVien") // SinhVien | GiaoVien | Admin
+  fullName     String
+  email        String?
+  createdAt    DateTime @default(now())
+}
+
+model Program {
+  id      Int     @id @default(autoincrement())
+  level   String  // caodang | lienthong | trungcap
+  code    String
+  name    String
+  quota   Int
+  english String
+  it      String
+  degree  String
+  faculty String
+  group   String
+  clc     Boolean @default(false)
+  pdf     String  @default("")
+}
+
+model Article {
+  id       Int     @id @default(autoincrement())
+  slug     String  @unique
+  type     String  // ThongBao | TinTuc
+  category String  // hoc-vu | sinh-vien | su-kien | huong-nghiep
+  title    String
+  dept     String
+  date     String
+  image    String
+  summary  String
+  url      String  @default("")
+}
+
+model Student {
+  id         Int       @id @default(autoincrement())
+  msv        String    @unique
+  hoTen      String
+  ngaySinh   String
+  noiSinh    String
+  lop        String
+  loaiDaoTao String
+  bacDaoTao  String
+  nganh      String
+  grades     Grade[]
+  tuitions   Tuition[]
+}
+
+model Grade {
+  id        Int     @id @default(autoincrement())
+  studentId Int
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  maHP      String
+  tenHP     String
+  tinChi    Int
+  diemQT    Float
+  diemThi   Float
+  tongKet   Float
+  xepLoai   String
+}
+
+model Tuition {
+  id        Int     @id @default(autoincrement())
+  studentId Int
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  hocKy     String
+  phaiDong  String
+  daDong    String
+  conNo     String
+  trangThai String
+}
+
+model Diploma {
+  id           Int    @id @default(autoincrement())
+  soHieu       String @unique
+  hoTen        String
+  ngaySinh     String
+  nganh        String
+  bac          String
+  xepLoai      String
+  namTotNghiep String
+  soQuyetDinh  String
+}
+
+model AdmissionApplication {
+  id          Int      @id @default(autoincrement())
+  fullName    String
+  phone       String
+  email       String?
+  programCode String
+  method      String
+  note        String?
+  createdAt   DateTime @default(now())
+}
